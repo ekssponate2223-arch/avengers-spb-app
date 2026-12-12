@@ -3,18 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>STARK OS // MARK LXXXV HUD</title>
+  <title>STARK OS // MARK LXXXV COMMAND HUD</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: #020813;
-      --panel: rgba(4, 24, 46, 0.78);
+      --bg: #010610;
+      --panel: rgba(3, 20, 40, 0.82);
+      --panel-bright: rgba(0, 240, 255, 0.12);
       --cyan: #00f0ff;
-      --cyan-dim: rgba(0, 240, 255, 0.24);
+      --cyan-dim: rgba(0, 240, 255, 0.28);
       --gold: #ffb703;
       --doom: #00ff88;
       --red: #ff2a55;
-      --text: #e2fbff;
+      --text: #e6fcff;
       --muted: #6ea8bd;
       --mono: "JetBrains Mono", "Fira Code", "Courier New", monospace;
     }
@@ -24,84 +25,135 @@
     body {
       background-color: var(--bg);
       background-image:
-        radial-gradient(circle at 50% 0%, rgba(0, 240, 255, 0.16) 0%, transparent 58%),
-        linear-gradient(rgba(0, 240, 255, 0.045) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(0, 240, 255, 0.045) 1px, transparent 1px);
-      background-size: 100% 100%, 26px 26px, 26px 26px;
+        radial-gradient(circle at 50% -10%, rgba(0, 240, 255, 0.22) 0%, transparent 55%),
+        radial-gradient(circle at 90% 90%, rgba(0, 255, 136, 0.08) 0%, transparent 45%),
+        linear-gradient(rgba(0, 240, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 240, 255, 0.05) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 24px 24px, 24px 24px;
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       min-height: 100vh;
-      padding: 12px 12px 90px;
+      padding: 12px 12px 92px;
       overflow-x: hidden;
     }
 
-    /* Сканирующие линии HUD */
+    /* Фоновый луч сканирования + CRT-сетка */
+    body::before {
+      content: "";
+      position: fixed;
+      top: -20%;
+      left: 0;
+      right: 0;
+      height: 140px;
+      background: linear-gradient(180deg, transparent, rgba(0, 240, 255, 0.07), transparent);
+      animation: bgSweep 6s linear infinite;
+      pointer-events: none;
+      z-index: 1;
+    }
     body::after {
       content: "";
       position: fixed;
       inset: 0;
       background: repeating-linear-gradient(
         0deg,
-        rgba(0, 0, 0, 0.14) 0px,
-        rgba(0, 0, 0, 0.14) 1px,
+        rgba(0, 0, 0, 0.16) 0px,
+        rgba(0, 0, 0, 0.16) 1px,
         transparent 1px,
         transparent 3px
       );
       pointer-events: none;
       z-index: 90;
     }
+    @keyframes bgSweep {
+      0% { transform: translateY(-10vh); }
+      100% { transform: translateY(120vh); }
+    }
 
-    /* Экран загрузки J.A.R.V.I.S. */
+    /* ================= ЭКРАН ВЗЛЁТА IRON MAN ================= */
     #boot-screen {
       position: fixed;
       inset: 0;
-      background: #01060f;
-      z-index: 200;
+      background: radial-gradient(circle at 50% 60%, #071d36 0%, #01050c 72%);
+      z-index: 250;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 16px;
+      overflow: hidden;
       transition: opacity 0.45s ease, visibility 0.45s ease;
     }
     #boot-screen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
 
-    .boot-ring {
-      width: 84px;
-      height: 84px;
-      border-radius: 50%;
-      border: 2px solid transparent;
-      border-top-color: var(--cyan);
-      border-right-color: var(--cyan);
-      animation: spin 0.9s linear infinite;
-      box-shadow: 0 0 24px rgba(0, 240, 255, 0.4);
-      position: relative;
-    }
-    .boot-ring::after {
-      content: "";
+    /* Линии скорости на фоне взлёта */
+    .speed-lines {
       position: absolute;
-      inset: 10px;
-      border-radius: 50%;
-      border: 2px solid transparent;
-      border-bottom-color: var(--gold);
-      border-left-color: var(--gold);
-      animation: spin-rev 0.7s linear infinite;
+      inset: 0;
+      background-image: repeating-linear-gradient(
+        90deg,
+        transparent 0px,
+        transparent 38px,
+        rgba(0, 240, 255, 0.09) 39px,
+        transparent 40px
+      );
+      animation: speedDrop 0.45s linear infinite;
+      opacity: 0.7;
     }
-    .boot-text {
+    @keyframes speedDrop {
+      from { transform: translateY(-40px); }
+      to { transform: translateY(40px); }
+    }
+
+    .ironman-wrap {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      animation: ironmanLaunch 1.45s cubic-bezier(0.55, 0.05, 0.65, 0.1) forwards;
+    }
+
+    @keyframes ironmanLaunch {
+      0%   { transform: translateY(45px) scale(0.92); opacity: 0; }
+      18%  { transform: translateY(8px) scale(1); opacity: 1; }
+      45%  { transform: translateY(14px) scale(1.03); opacity: 1; }
+      100% { transform: translateY(-120vh) scale(0.85); opacity: 1; }
+    }
+
+    .thruster-flame {
+      width: 24px;
+      height: 54px;
+      margin-top: -8px;
+      background: linear-gradient(180deg, #ffffff 0%, #00f0ff 38%, rgba(0, 240, 255, 0) 100%);
+      border-radius: 50% 50% 40% 40%;
+      filter: blur(2px);
+      box-shadow: 0 0 22px #00f0ff, 0 0 40px rgba(0, 240, 255, 0.6);
+      animation: flameFlicker 0.08s infinite alternate;
+    }
+    @keyframes flameFlicker {
+      from { transform: scaleY(0.85) scaleX(0.92); opacity: 0.85; }
+      to   { transform: scaleY(1.22) scaleX(1.08); opacity: 1; }
+    }
+
+    .boot-caption {
+      position: absolute;
+      bottom: 18%;
       font-family: var(--mono);
       font-size: 11px;
       color: var(--cyan);
-      letter-spacing: 2px;
+      letter-spacing: 2.5px;
       text-transform: uppercase;
-      animation: blink 0.8s infinite alternate;
+      text-shadow: 0 0 12px var(--cyan);
+      animation: blink 0.5s infinite alternate;
     }
 
     @keyframes spin { to { transform: rotate(360deg); } }
     @keyframes spin-rev { to { transform: rotate(-360deg); } }
-    @keyframes blink { from { opacity: 0.4; } to { opacity: 1; } }
+    @keyframes blink { from { opacity: 0.35; } to { opacity: 1; } }
 
-    /* Верхняя строка телеметрии */
+    /* ================= ТЕЛЕМЕТРИЯ ================= */
     .telemetry-bar {
+      position: relative;
+      z-index: 2;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -110,39 +162,54 @@
       color: var(--muted);
       letter-spacing: 1px;
       margin-bottom: 8px;
-      padding: 0 2px;
+      padding: 4px 8px;
+      background: rgba(0, 240, 255, 0.06);
+      border-left: 2px solid var(--cyan);
+      border-right: 2px solid var(--gold);
     }
-    .telemetry-live { color: var(--doom); font-weight: 700; }
+    .telemetry-live { color: var(--doom); font-weight: 700; text-shadow: 0 0 8px rgba(0, 255, 136, 0.5); }
 
-    /* HUD-панель с угловыми скобками */
+    /* ================= HUD-ПАНЕЛИ (СКОШЕННЫЕ УГЛЫ) ================= */
     .hud-box {
       position: relative;
+      z-index: 2;
       background: var(--panel);
       border: 1px solid var(--cyan-dim);
       padding: 14px;
       margin-bottom: 12px;
-      backdrop-filter: blur(10px);
-      box-shadow: inset 0 0 22px rgba(0, 240, 255, 0.06), 0 0 18px rgba(0, 240, 255, 0.08);
+      backdrop-filter: blur(12px);
+      clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+      box-shadow: inset 0 0 26px rgba(0, 240, 255, 0.08), 0 0 22px rgba(0, 240, 255, 0.09);
       animation: hudFadeIn 0.32s ease forwards;
     }
 
     @keyframes hudFadeIn {
-      from { opacity: 0; transform: translateY(8px) scale(0.99); }
+      from { opacity: 0; transform: translateY(10px) scale(0.985); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
-    .hud-box::before, .hud-box::after {
+    .hud-box::before {
       content: "";
       position: absolute;
-      width: 11px;
-      height: 11px;
-      border-color: var(--cyan);
-      border-style: solid;
+      top: 0;
+      left: 0;
+      width: 36px;
+      height: 2px;
+      background: var(--cyan);
+      box-shadow: 0 0 10px var(--cyan);
     }
-    .hud-box::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
-    .hud-box::after { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
+    .hud-box::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      width: 36px;
+      height: 2px;
+      background: var(--gold);
+      box-shadow: 0 0 10px var(--gold);
+    }
 
-    /* Шапка с Дуговым Реактором */
+    /* Шапка с 3-кольцевым Дуговым Реактором */
     .stark-header {
       display: flex;
       align-items: center;
@@ -150,8 +217,8 @@
     }
 
     .arc-reactor {
-      width: 58px;
-      height: 58px;
+      width: 64px;
+      height: 64px;
       flex-shrink: 0;
       position: relative;
       display: flex;
@@ -160,43 +227,52 @@
       cursor: pointer;
     }
 
-    .arc-ring {
+    .arc-ring-outer {
       position: absolute;
       inset: 0;
       border-radius: 50%;
-      border: 2px dashed var(--cyan);
-      animation: spin 12s linear infinite;
-      box-shadow: 0 0 15px rgba(0, 240, 255, 0.5);
+      border: 1.5px dashed var(--cyan);
+      animation: spin 14s linear infinite;
+      box-shadow: 0 0 16px rgba(0, 240, 255, 0.45);
+    }
+
+    .arc-ring-mid {
+      position: absolute;
+      inset: 6px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      border-top-color: var(--gold);
+      border-bottom-color: var(--gold);
+      animation: spin-rev 4.5s linear infinite;
     }
 
     .arc-ring-inner {
       position: absolute;
-      inset: 8px;
+      inset: 13px;
       border-radius: 50%;
-      border: 2px solid var(--gold);
-      border-top-color: transparent;
-      animation: spin-rev 3.5s linear infinite;
+      border: 1.5px dotted #fff;
+      animation: spin 7s linear infinite;
     }
 
     .arc-core {
       width: 22px;
       height: 22px;
       border-radius: 50%;
-      background: radial-gradient(circle, #fff 15%, var(--cyan) 65%, transparent 100%);
-      box-shadow: 0 0 20px var(--cyan);
-      animation: corePulse 2s ease-in-out infinite;
+      background: radial-gradient(circle, #fff 20%, var(--cyan) 65%, transparent 100%);
+      box-shadow: 0 0 22px var(--cyan), 0 0 8px #fff;
+      animation: corePulse 1.8s ease-in-out infinite;
     }
 
     @keyframes corePulse {
-      0%, 100% { transform: scale(1); opacity: 0.9; }
-      50% { transform: scale(1.12); opacity: 1; }
+      0%, 100% { transform: scale(0.96); opacity: 0.9; }
+      50% { transform: scale(1.14); opacity: 1; }
     }
 
     .sys-meta {
       font-family: var(--mono);
-      font-size: 10px;
+      font-size: 9.5px;
       color: var(--cyan);
-      letter-spacing: 1.2px;
+      letter-spacing: 1.4px;
       text-transform: uppercase;
       margin-bottom: 3px;
     }
@@ -204,10 +280,10 @@
     .stark-title {
       font-size: 17px;
       font-weight: 800;
-      letter-spacing: 0.9px;
+      letter-spacing: 1px;
       text-transform: uppercase;
       color: #fff;
-      text-shadow: 0 0 12px rgba(0, 240, 255, 0.55);
+      text-shadow: 0 0 14px rgba(0, 240, 255, 0.65);
     }
 
     .agents-line {
@@ -215,6 +291,28 @@
       font-size: 10.5px;
       color: var(--gold);
       margin-top: 3px;
+    }
+
+    .power-bar-wrap {
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 9px;
+      color: var(--muted);
+    }
+    .power-bar {
+      flex: 1;
+      height: 4px;
+      background: rgba(0, 240, 255, 0.14);
+      overflow: hidden;
+    }
+    .power-fill {
+      width: 94%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--cyan), var(--doom));
+      box-shadow: 0 0 8px var(--cyan);
     }
 
     /* Аудио и SFX панель */
@@ -240,26 +338,27 @@
       padding: 8px 7px;
       cursor: pointer;
       text-transform: uppercase;
-      transition: all 0.18s ease;
+      clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+      transition: all 0.16s ease;
     }
 
-    .hud-btn:active { transform: scale(0.94); }
+    .hud-btn:active { transform: scale(0.93); }
 
     .hud-btn.active {
-      background: rgba(0, 240, 255, 0.22);
+      background: rgba(0, 240, 255, 0.24);
       border-color: var(--cyan);
       color: #fff;
-      box-shadow: 0 0 12px rgba(0, 240, 255, 0.35);
+      box-shadow: 0 0 14px rgba(0, 240, 255, 0.4);
     }
 
     .hud-btn.gold.active {
-      background: rgba(255, 183, 3, 0.22);
+      background: rgba(255, 183, 3, 0.24);
       border-color: var(--gold);
-      box-shadow: 0 0 12px rgba(255, 183, 3, 0.35);
+      box-shadow: 0 0 14px rgba(255, 183, 3, 0.4);
     }
 
     .hud-btn.danger.active {
-      background: rgba(255, 42, 85, 0.2);
+      background: rgba(255, 42, 85, 0.22);
       border-color: var(--red);
     }
 
@@ -275,18 +374,21 @@
 
     .eq {
       display: inline-flex;
-      gap: 2px;
-      height: 12px;
+      gap: 2.5px;
+      height: 13px;
       align-items: flex-end;
     }
-    .eq span { width: 3px; height: 3px; background: var(--cyan); }
-    .eq.playing span { animation: eq-bounce 0.55s infinite alternate; }
-    .eq.playing span:nth-child(2) { animation-delay: 0.18s; }
-    .eq.playing span:nth-child(3) { animation-delay: 0.36s; }
-    @keyframes eq-bounce { from { height: 3px; } to { height: 12px; } }
+    .eq span { width: 3px; height: 3px; background: var(--cyan); box-shadow: 0 0 6px var(--cyan); }
+    .eq.playing span { animation: eq-bounce 0.48s infinite alternate; }
+    .eq.playing span:nth-child(2) { animation-delay: 0.16s; }
+    .eq.playing span:nth-child(3) { animation-delay: 0.32s; }
+    .eq.playing span:nth-child(4) { animation-delay: 0.24s; }
+    @keyframes eq-bounce { from { height: 3px; } to { height: 13px; } }
 
     /* Навигация */
     .nav-tabs {
+      position: relative;
+      z-index: 2;
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
@@ -300,71 +402,75 @@
       font-family: var(--mono);
       font-size: 12px;
       font-weight: 700;
-      padding: 11px 8px;
+      padding: 12px 8px;
       text-transform: uppercase;
+      letter-spacing: 0.8px;
       cursor: pointer;
+      clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
       transition: all 0.2s ease;
     }
 
     .nav-btn.active {
       color: #fff;
       border-color: var(--cyan);
-      background: linear-gradient(135deg, rgba(0, 240, 255, 0.24), rgba(0, 255, 136, 0.12));
-      box-shadow: 0 0 15px rgba(0, 240, 255, 0.25);
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.28), rgba(0, 255, 136, 0.14));
+      box-shadow: 0 0 18px rgba(0, 240, 255, 0.3);
+      text-shadow: 0 0 8px var(--cyan);
     }
 
     .section { display: none; }
-    .section.active { display: block; animation: hudFadeIn 0.28s ease; }
+    .section.active { display: block; animation: hudFadeIn 0.26s ease; }
 
     /* Кнопка сканера */
     .scan-trigger {
+      position: relative;
+      z-index: 2;
       width: 100%;
-      padding: 14px;
-      background: linear-gradient(90deg, rgba(0, 240, 255, 0.18), rgba(0, 255, 136, 0.2));
+      padding: 15px;
+      background: linear-gradient(90deg, rgba(0, 240, 255, 0.2), rgba(0, 255, 136, 0.24));
       border: 1px solid var(--doom);
       color: #fff;
       font-family: var(--mono);
       font-size: 12px;
       font-weight: 800;
-      letter-spacing: 1px;
+      letter-spacing: 1.2px;
       text-transform: uppercase;
       cursor: pointer;
       margin-bottom: 12px;
-      box-shadow: 0 0 18px rgba(0, 255, 136, 0.22);
-      transition: transform 0.15s ease, box-shadow 0.2s ease;
+      clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px);
+      box-shadow: 0 0 22px rgba(0, 255, 136, 0.26);
+      text-shadow: 0 0 10px rgba(0, 255, 136, 0.6);
+      transition: transform 0.14s ease;
     }
     .scan-trigger:active { transform: scale(0.97); }
 
-    /* Голографический радар во время скана */
+    /* Голографический радар */
     .radar-wrap {
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 14px 0;
+      padding: 16px 0;
       gap: 12px;
     }
     .radar-circle {
-      width: 92px;
-      height: 92px;
+      width: 96px;
+      height: 96px;
       border-radius: 50%;
       border: 1.5px solid var(--doom);
       position: relative;
       overflow: hidden;
-      background: radial-gradient(circle, rgba(0, 255, 136, 0.12) 0%, transparent 70%);
-      box-shadow: 0 0 20px rgba(0, 255, 136, 0.25);
+      background: radial-gradient(circle, rgba(0, 255, 136, 0.16) 0%, transparent 70%);
+      box-shadow: 0 0 24px rgba(0, 255, 136, 0.3);
     }
     .radar-circle::before {
       content: "";
       position: absolute;
       inset: 50% 50% 0 0;
-      background: conic-gradient(from 0deg, rgba(0, 255, 136, 0.7), transparent 65%);
+      background: conic-gradient(from 0deg, rgba(0, 255, 136, 0.8), transparent 65%);
       transform-origin: 0 0;
-      animation: spin 1.4s linear infinite;
+      animation: spin 1.2s linear infinite;
     }
-    .radar-cross-h, .radar-cross-v {
-      position: absolute;
-      background: rgba(0, 255, 136, 0.25);
-    }
+    .radar-cross-h, .radar-cross-v { position: absolute; background: rgba(0, 255, 136, 0.3); }
     .radar-cross-h { top: 50%; left: 0; right: 0; height: 1px; }
     .radar-cross-v { left: 50%; top: 0; bottom: 0; width: 1px; }
 
@@ -372,10 +478,10 @@
       display: flex;
       justify-content: space-between;
       font-family: var(--mono);
-      font-size: 10px;
+      font-size: 9.5px;
       color: var(--cyan);
       margin-bottom: 6px;
-      letter-spacing: 0.6px;
+      letter-spacing: 0.8px;
     }
 
     .card-title {
@@ -389,7 +495,7 @@
     .card-desc {
       font-size: 12px;
       color: var(--muted);
-      line-height: 1.45;
+      line-height: 1.48;
       margin-bottom: 10px;
     }
 
@@ -398,17 +504,18 @@
     .link-chip {
       text-decoration: none;
       font-family: var(--mono);
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       padding: 7px 10px;
       border: 1px solid var(--cyan);
-      background: rgba(0, 240, 255, 0.12);
+      background: rgba(0, 240, 255, 0.13);
       color: #fff;
-      transition: transform 0.15s;
+      clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+      transition: transform 0.14s;
     }
-    .link-chip:active { transform: scale(0.95); }
-    .link-chip.doom { border-color: var(--doom); background: rgba(0, 255, 136, 0.14); }
-    .link-chip.gold { border-color: var(--gold); background: rgba(255, 183, 3, 0.14); }
+    .link-chip:active { transform: scale(0.94); }
+    .link-chip.doom { border-color: var(--doom); background: rgba(0, 255, 136, 0.15); }
+    .link-chip.gold { border-color: var(--gold); background: rgba(255, 183, 3, 0.16); }
 
     .status-log {
       font-family: var(--mono);
@@ -416,20 +523,50 @@
       color: var(--cyan);
       text-align: center;
       line-height: 1.5;
+      letter-spacing: 0.6px;
     }
   </style>
 </head>
 <body>
 
-  <!-- ЭКРАН ЗАГРУЗКИ STARK OS -->
+  <!-- ЭКРАН ВЗЛЁТА МИНИ IRON MAN -->
   <div id="boot-screen">
-    <div class="boot-ring"></div>
-    <div class="boot-text">INITIALIZING J.A.R.V.I.S. // SPB</div>
+    <div class="speed-lines"></div>
+    <div class="ironman-wrap">
+      <!-- Мини Железный Человек (SVG) -->
+      <svg width="76" height="106" viewBox="0 0 80 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Шлем -->
+        <rect x="27" y="6" width="26" height="24" rx="10" fill="#B91C1C" stroke="#FFB703" stroke-width="2"/>
+        <path d="M31 13 H49 V24 L40 27 L31 24 Z" fill="#FFB703"/>
+        <!-- Глаза -->
+        <rect x="33" y="16" width="5" height="2.6" rx="1" fill="#00F0FF"/>
+        <rect x="42" y="16" width="5" height="2.6" rx="1" fill="#00F0FF"/>
+        <!-- Торс -->
+        <path d="M22 33 L58 33 L52 67 L28 67 Z" fill="#991B1B" stroke="#FFB703" stroke-width="2"/>
+        <!-- Дуговой реактор на груди -->
+        <circle cx="40" cy="46" r="6" fill="#00F0FF"/>
+        <circle cx="40" cy="46" r="3" fill="#FFFFFF"/>
+        <!-- Руки (прижаты для полёта) -->
+        <path d="M22 35 L11 60 L18 63 L26 43 Z" fill="#B91C1C" stroke="#FFB703" stroke-width="1.5"/>
+        <path d="M58 35 L69 60 L62 63 L54 43 Z" fill="#B91C1C" stroke="#FFB703" stroke-width="1.5"/>
+        <!-- Репульсоры в ладонях -->
+        <circle cx="14" cy="63" r="3.5" fill="#00F0FF"/>
+        <circle cx="66" cy="63" r="3.5" fill="#00F0FF"/>
+        <!-- Ноги -->
+        <path d="M29 68 L38 68 L36 98 L27 98 Z" fill="#B91C1C" stroke="#FFB703" stroke-width="1.5"/>
+        <path d="M42 68 L51 68 L53 98 L44 98 Z" fill="#B91C1C" stroke="#FFB703" stroke-width="1.5"/>
+        <!-- Огонь из ботинок -->
+        <circle cx="31.5" cy="100" r="3.5" fill="#00F0FF"/>
+        <circle cx="48.5" cy="100" r="3.5" fill="#00F0FF"/>
+      </svg>
+      <div class="thruster-flame"></div>
+    </div>
+    <div class="boot-caption">MARK LXXXV // LAUNCHING HUD</div>
   </div>
 
-  <!-- ТЕЛЕМЕТРИЯ -->
+  <!-- ВЕРХНЯЯ ТЕЛЕМЕТРИЯ -->
   <div class="telemetry-bar">
-    <span>59.93° N, 30.33° E • ST. PETERSBURG</span>
+    <span>59.93°N 30.33°E // SPB</span>
     <span class="telemetry-live" id="clock-hud">● ONLINE</span>
   </div>
 
@@ -437,14 +574,20 @@
   <div class="hud-box">
     <div class="stark-header">
       <div class="arc-reactor" onclick="sfxReactor()" title="Импульс реактора">
-        <div class="arc-ring"></div>
+        <div class="arc-ring-outer"></div>
+        <div class="arc-ring-mid"></div>
         <div class="arc-ring-inner"></div>
         <div class="arc-core"></div>
       </div>
-      <div>
-        <div class="sys-meta">STARK INDUSTRIES // MARK LXXXV</div>
+      <div style="flex:1;">
+        <div class="sys-meta">STARK INDUSTRIES // J.A.R.V.I.S. OS</div>
         <div class="stark-title">AVENGERS: DOOMSDAY</div>
         <div class="agents-line">АГЕНТЫ: АЛИХАН & АРТЁМ</div>
+        <div class="power-bar-wrap">
+          <span>CORE</span>
+          <div class="power-bar"><div class="power-fill"></div></div>
+          <span style="color:var(--cyan)">98.4%</span>
+        </div>
       </div>
     </div>
 
@@ -455,11 +598,11 @@
         <button class="hud-btn gold" id="btn-taylor" onclick="sfxClick(); startPlaylist('taylor')">✨ TAYLOR</button>
         <button class="hud-btn" onclick="sfxClick(); nextTrack()" title="Следующий трек">⏭</button>
         <button class="hud-btn danger active" id="btn-mute" onclick="sfxClick(); stopAudio()" title="Выкл музыку">🔇</button>
-        <button class="hud-btn active" id="btn-sfx" onclick="toggleSfx()" title="Звуки интерфейса">SFX</button>
+        <button class="hud-btn active" id="btn-sfx" onclick="toggleSfx()" title="Звуки пульта">SFX</button>
       </div>
       <div class="track-readout">
         <span id="track-name">AUDIO: STANDBY — ВЫБЕРИТЕ САУНДТРЕК</span>
-        <div class="eq" id="eq-bars"><span></span><span></span><span></span></div>
+        <div class="eq" id="eq-bars"><span></span><span></span><span></span><span></span></div>
       </div>
     </div>
   </div>
@@ -521,10 +664,10 @@
     tg.ready();
     tg.expand();
 
-    // Убираем экран загрузки через 0.9 сек
+    // Убираем экран взлёта Iron Man после анимации
     setTimeout(() => {
       document.getElementById("boot-screen").classList.add("hidden");
-    }, 900);
+    }, 1450);
 
     // Живые часы телеметрии
     function updateClock() {
@@ -534,7 +677,7 @@
     setInterval(updateClock, 1000);
     updateClock();
 
-    // ================= СИНТЕЗАТОР ЗВУКОВ STARK HUD (Web Audio API) =================
+    // ================= МНОГОСЛОЙНЫЙ СИНТЕЗАТОР ЗВУКОВ STARK COMMAND DECK =================
     let sfxEnabled = true;
     let audioCtx = null;
 
@@ -547,35 +690,67 @@
       return audioCtx;
     }
 
-    function playTone(freq, endFreq, duration, type = "sine", vol = 0.08) {
+    function synthLayer(freqStart, freqEnd, duration, type, vol, delay = 0) {
       if (!sfxEnabled) return;
       const ctx = getAudioCtx();
       if (!ctx) return;
+      const t0 = ctx.currentTime + delay;
       const osc = ctx.createOscillator();
+      const filter = ctx.createBiquadFilter();
       const gain = ctx.createGain();
+
       osc.type = type;
-      osc.frequency.setValueAtTime(freq, ctx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(endFreq, ctx.currentTime + duration);
-      gain.gain.setValueAtTime(vol, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
-      osc.connect(gain);
+      osc.frequency.setValueAtTime(freqStart, t0);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), t0 + duration);
+
+      filter.type = "bandpass";
+      filter.frequency.setValueAtTime(Math.max(300, freqStart * 1.2), t0);
+      filter.Q.value = 1.4;
+
+      gain.gain.setValueAtTime(0.001, t0);
+      gain.gain.linearRampToValueAtTime(vol, t0 + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.0008, t0 + duration);
+
+      osc.connect(filter);
+      filter.connect(gain);
       gain.connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + duration);
+
+      osc.start(t0);
+      osc.stop(t0 + duration + 0.02);
     }
 
-    function sfxClick() { playTone(1100, 620, 0.06, "triangle", 0.07); }
-    function sfxTab() { playTone(480, 960, 0.11, "sine", 0.08); }
+    // Чёткий голографический клик пульта (высокий импульс + тактильный низкий щелчок)
+    function sfxClick() {
+      synthLayer(1850, 920, 0.045, "sine", 0.09, 0);
+      synthLayer(320, 140, 0.035, "triangle", 0.07, 0);
+      synthLayer(2600, 1600, 0.03, "sine", 0.04, 0.025);
+    }
+
+    // Переключение вкладок (футуристичный свайп + фиксация)
+    function sfxTab() {
+      synthLayer(420, 1380, 0.11, "sine", 0.08, 0);
+      synthLayer(840, 2100, 0.09, "triangle", 0.05, 0.03);
+      synthLayer(1560, 1560, 0.05, "sine", 0.06, 0.09);
+    }
+
+    // Импульс радара (глубокий сонар + высокочастотный пинг)
     function sfxRadar() {
-      playTone(320, 1400, 0.28, "sine", 0.09);
-      setTimeout(() => playTone(1400, 600, 0.18, "triangle", 0.06), 180);
+      synthLayer(240, 1180, 0.28, "sine", 0.1, 0);
+      synthLayer(480, 2360, 0.22, "triangle", 0.05, 0.04);
+      synthLayer(1680, 620, 0.18, "sine", 0.07, 0.22);
     }
+
+    // Сигнал завершения сканирования (3-нотный аккорд Stark OS)
     function sfxSuccess() {
-      playTone(660, 880, 0.1, "sine", 0.08);
-      setTimeout(() => playTone(880, 1320, 0.16, "sine", 0.08), 110);
+      synthLayer(740, 740, 0.08, "sine", 0.08, 0);
+      synthLayer(988, 988, 0.09, "sine", 0.08, 0.075);
+      synthLayer(1480, 1480, 0.16, "triangle", 0.09, 0.15);
     }
+
+    // Импульс дугового реактора при нажатии
     function sfxReactor() {
-      playTone(180, 920, 0.32, "sawtooth", 0.05);
+      synthLayer(140, 880, 0.34, "sawtooth", 0.06, 0);
+      synthLayer(280, 1760, 0.28, "sine", 0.07, 0.05);
       if (tg.HapticFeedback) tg.HapticFeedback.impactOccurred("medium");
     }
 
@@ -764,7 +939,7 @@
         return;
       }
 
-      // Резервный протокол через RSS (если антибот заблокировал все 3 шлюза)
+      // Резервный протокол через RSS
       try {
         const rssUrl = "https://news.google.com/rss/search?q=" + encodeURIComponent('"Мстители" "Доктор Дум" "Санкт-Петербург" OR "СПб" билеты') + "&hl=ru&gl=RU&ceid=RU:ru";
         const res = await fetch("https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent(rssUrl));
