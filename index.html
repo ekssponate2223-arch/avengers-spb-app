@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>J.A.R.V.I.S. // Avengers Doomsday SPb</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: #070b14;
+      --card: rgba(15, 23, 42, 0.85);
+      --border: rgba(56, 189, 248, 0.28);
+      --accent: #38bdf8;
+      --doom: #22c55e;
+      --danger: #ef4444;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+    body {
+      background: radial-gradient(circle at top right, #0f2942 0%, var(--bg) 55%, #05140c 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 14px 14px 80px;
+    }
+
+    /* Шапка J.A.R.V.I.S. */
+    .header {
+      border: 1px solid var(--border);
+      background: var(--card);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.12);
+    }
+
+    .badge-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      letter-spacing: 1px;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .live-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--doom);
+      font-weight: 700;
+    }
+
+    .live-dot::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--doom);
+      box-shadow: 0 0 8px var(--doom);
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
+    }
+
+    h1 { font-size: 18px; font-weight: 800; letter-spacing: 0.4px; margin-bottom: 4px; }
+    .sub { font-size: 12px; color: var(--muted); }
+
+    /* Музыкальный плеер */
+    .music-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .music-btn {
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .music-btn.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--accent);
+      color: #fff;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.3);
+    }
+
+    .music-btn.mute.active {
+      background: rgba(239, 68, 68, 0.18);
+      border-color: var(--danger);
+    }
+
+    .music-status {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 6px;
+      text-align: center;
+    }
+
+    /* Вкладки */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .tab-btn {
+      padding: 11px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.25), rgba(34, 197, 94, 0.2));
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    /* Карточки */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px;
+      margin-bottom: 10px;
+    }
+
+    .card-title { font-size: 14px; font-weight: 700; margin-bottom: 6px; line-height: 1.35; }
+    .card-meta { font-size: 11px; color: var(--accent); margin-bottom: 8px; display: flex; justify-content: space-between; }
+    .card-text { font-size: 12.5px; color: var(--muted); line-height: 1.45; margin-bottom: 10px; }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .link-btn {
+      display: inline-block;
+      text-decoration: none;
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid var(--accent);
+      color: #fff;
+      padding: 7px 11px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .link-btn.green {
+      background: rgba(34, 197, 94, 0.16);
+      border-color: var(--doom);
+    }
+
+    .link-btn.ghost {
+      background: rgba(148, 163, 184, 0.1);
+      border-color: rgba(148, 163, 184, 0.3);
+      color: var(--text);
+    }
+
+    .loader {
+      text-align: center;
+      padding: 20px;
+      font-size: 13px;
+      color: var(--accent);
+    }
+
+    /* Скрытый контейнер для YouTube-плеера */
+    #yt-player-wrap {
+      position: fixed;
+      width: 1px;
+      height: 1px;
+      opacity: 0.01;
+      pointer-events: none;
+      bottom: 0;
+      right: 0;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ШАПКА -->
+  <div class="header">
+    <div class="badge-row">
+      <span>🛡 S.H.I.E.L.D. // СПб</span>
+      <span class="live-dot">РАДАР АКТИВЕН</span>
+    </div>
+    <h1>Мстители: Доктор Дум</h1>
+    <div class="sub">Штаб миссии: <b>Алихан & Артём</b> • Санкт-Петербург</div>
+
+    <!-- ПЛЕЕР -->
+    <div class="music-bar">
+      <button class="music-btn" id="btn-marvel" onclick="playMusic('marvel')">⚡ Marvel OST</button>
+      <button class="music-btn" id="btn-taylor" onclick="playMusic('taylor')">✨ Taylor Swift</button>
+      <button class="music-btn mute active" id="btn-mute" onclick="stopMusic()">🔇 Выкл</button>
+    </div>
+    <div class="music-status" id="music-status">Музыка выключена — выберите саундтрек</div>
+  </div>
+
+  <!-- ВКЛАДКИ -->
+  <div class="tabs">
+    <button class="tab-btn active" id="tab-insides" onclick="switchTab('insides')">🕵️‍♂️ Инсайды и новости</button>
+    <button class="tab-btn" id="tab-spb" onclick="switchTab('spb')">🎟 Кинотеатры СПб</button>
+  </div>
+
+  <!-- ВКЛАДКА 1: ИНСАЙДЫ И НОВОСТИ -->
+  <div class="section active" id="sec-insides">
+    <div class="card">
+      <div class="card-title">🌐 Прямой мониторинг X (Twitter) и YouTube</div>
+      <div class="card-text">Быстрый поиск свежих сливов, разборов трейлеров и инсайдов по <i>Avengers: Doomsday</i>:</div>
+      <div class="btn-row">
+        <a class="link-btn" href="https://x.com/search?q=Avengers%20Doomsday%20leak%20OR%20rumor&f=live" target="_blank">𝕏 Свежие сливы (X)</a>
+        <a class="link-btn" href="https://www.youtube.com/results?search_query=Avengers+Doomsday+news+breakdown&sp=CAI%253D" target="_blank">▶ YouTube (EN разборы)</a>
+        <a class="link-btn green" href="https://www.youtube.com/results?search_query=%D0%9C%D1%81%D1%82%D0%B8%D1%82%D0%B5%D0%BB%D0%B8+%D0%94%D0%BE%D0%BA%D1%82%D0%BE%D1%80+%D0%94%D1%83%D0%BC+%D0%BD%D0%BE%D0%B2%D0%BE%D1%81%D1%82%D0%B8&sp=CAI%253D" target="_blank">▶ YouTube (RU)</a>
+      </div>
+    </div>
+
+    <div id="news-feed">
+      <div class="loader">📡 Перехватываю свежие инсайды и статьи...</div>
+    </div>
+  </div>
+
+  <!-- ВКЛАДКА 2: КИНОТЕАТРЫ СПБ -->
+  <div class="section" id="sec-spb">
+    <div class="card">
+      <div class="card-meta"><span>САНКТ-ПЕТЕРБУРГ</span><span>АГРЕГАТОР</span></div>
+      <div class="card-title">🎬 Киноафиша СПб — «Мстители: Доктор Дум»</div>
+      <div class="card-text">Все открытые сеансы по Питеру с адресами кинотеатров и прямыми ссылками на покупку.</div>
+      <div class="btn-row">
+        <a class="link-btn green" href="https://www.kinoafisha.info/russia/spb/movies/8367441/" target="_blank">Проверить билеты →</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-meta"><span>СЕТИ СПБ</span><span>ПРЕДСЕАНСОВОЕ ОБСЛУЖИВАНИЕ</span></div>
+      <div class="card-title">🍿 Крупные киносети Санкт-Петербурга</div>
+      <div class="card-text">Иногда билеты появляются в разделе «То кино» на сайтах сетей раньше агрегаторов:</div>
+      <div class="btn-row">
+        <a class="link-btn" href="https://www.mirage.ru/spb/schedule/" target="_blank">Мираж Синема</a>
+        <a class="link-btn" href="https://kinoteatr.ru/raspisanie-kinoteatrov/sankt-peterburg/" target="_blank">Синема Парк / Формула Кино</a>
+        <a class="link-btn" href="https://karofilm.ru/theatres?city=spb" target="_blank">КАРО СПб</a>
+        <a class="link-btn ghost" href="https://afisha.yandex.ru/saint-petersburg/cinema" target="_blank">Яндекс Афиша</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="yt-player-wrap"><div id="yt-player"></div></div>
+
+  <!-- YouTube IFrame API для фоновой музыки -->
+  <script src="https://www.youtube.com/iframe_api"></script>
+  <script>
+    // Инициализация Telegram WebApp
+    const tg = window.Telegram.WebApp;
+    tg.ready();
+    tg.expand();
+
+    // ================= МУЗЫКА (YouTube API) =================
+    // Можно заменить ID видео на любые ваши любимые треки/миксы с YouTube
+    const TRACKS = {
+      marvel: {
+        id: "cKqTadK7_sA", // The Avengers Main Theme (Alan Silvestri)
+        label: "🎵 Играет: The Avengers — Main Theme (Marvel OST)"
+      },
+      taylor: {
+        id: "b1kbLwvqugk", // Taylor Swift — Anti-Hero (или любой другой ID)
+        label: "🎵 Играет: Taylor Swift"
+      }
+    };
+
+    let player = null;
+    let playerReady = false;
+    let pendingTrack = null;
+
+    function onYouTubeIframeAPIReady() {
+      player = new YT.Player("yt-player", {
+        height: "1",
+        width: "1",
+        videoId: TRACKS.marvel.id,
+        playerVars: { autoplay: 0, controls: 0, loop: 1, playsinline: 1 },
+        events: {
+          onReady: () => {
+            playerReady = true;
+            if (pendingTrack) playMusic(pendingTrack);
+          }
+        }
+      });
+    }
+
+    function setActiveMusicBtn(mode) {
+      document.getElementById("btn-marvel").classList.toggle("active", mode === "marvel");
+      document.getElementById("btn-taylor").classList.toggle("active", mode === "taylor");
+      document.getElementById("btn-mute").classList.toggle("active", mode === "mute");
+    }
+
+    function playMusic(mode) {
+      setActiveMusicBtn(mode);
+      const track = TRACKS[mode];
+      document.getElementById("music-status").textContent = track.label;
+
+      if (!playerReady) {
+        pendingTrack = mode;
+        return;
+      }
+      player.loadVideoById(track.id);
+      player.setVolume(45);
+      player.playVideo();
+    }
+
+    function stopMusic() {
+      setActiveMusicBtn("mute");
+      document.getElementById("music-status").textContent = "Музыка выключена";
+      if (playerReady && player) player.stopVideo();
+    }
+
+    // ================= ВКЛАДКИ =================
+    function switchTab(tab) {
+      document.getElementById("tab-insides").classList.toggle("active", tab === "insides");
+      document.getElementById("tab-spb").classList.toggle("active", tab === "spb");
+      document.getElementById("sec-insides").classList.toggle("active", tab === "insides");
+      document.getElementById("sec-spb").classList.toggle("active", tab === "spb");
+    }
+
+    // ================= ЗАГРУЗКА СВЕЖИХ ИНСАЙДОВ (RU + EN) =================
+    async function loadInsides() {
+      const container = document.getElementById("news-feed");
+      const feeds = [
+        {
+          lang: "RU",
+          url: "https://news.google.com/rss/search?q=" + encodeURIComponent('"Мстители" "Доктор Дум" OR "Судный день"') + "&hl=ru&gl=RU&ceid=RU:ru"
+        },
+        {
+          lang: "EN",
+          url: "https://news.google.com/rss/search?q=" + encodeURIComponent('"Avengers: Doomsday" news OR leak OR cast') + "&hl=en-US&gl=US&ceid=US:en"
+        }
+      ];
+
+      let allItems = [];
+
+      for (const feed of feeds) {
+        try {
+          const apiUrl = "https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent(feed.url);
+          const res = await fetch(apiUrl);
+          const data = await res.json();
+          if (data.items) {
+            data.items.slice(0, 4).forEach(item => {
+              allItems.push({
+                lang: feed.lang,
+                title: item.title,
+                link: item.link,
+                date: (item.pubDate || "").slice(0, 10),
+                source: item.author || (feed.lang === "EN" ? "Зарубежный источник" : "СМИ РФ")
+              });
+            });
+          }
+        } catch (e) {
+          console.error("Ошибка загрузки ленты:", e);
+        }
+      }
+
+      if (!allItems.length) {
+        container.innerHTML = `<div class="card"><div class="card-text">Не удалось загрузить ленту новостей. Проверьте соединение или откройте прямые ссылки выше.</div></div>`;
+        return;
+      }
+
+      container.innerHTML = allItems.map(item => {
+        const translateUrl = `https://translate.google.com/translate?sl=en&tl=ru&u=${encodeURIComponent(item.link)}`;
+        const translateBtn = item.lang === "EN"
+          ? `<a class="link-btn green" href="${translateUrl}" target="_blank">🌐 Читать с переводом (RU)</a>`
+          : "";
+
+        return `
+          <div class="card">
+            <div class="card-meta">
+              <span>${item.lang === "EN" ? "🇬🇧 ИНСАЙД (EN)" : "🇷🇺 НОВОСТЬ (RU)"}</span>
+              <span>${item.date}</span>
+            </div>
+            <div class="card-title">${item.title}</div>
+            <div class="btn-row">
+              <a class="link-btn" href="${item.link}" target="_blank">Открыть источник →</a>
+              ${translateBtn}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    loadInsides();
+  </script>
+</body>
+</html>
